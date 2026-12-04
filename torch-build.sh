@@ -1,20 +1,17 @@
 #!/bin/bash
 set -e
 
-# conda and the env vars are set correctly in pytorch-build.py
-SCRIPT_DIR=$( pushd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-source $SCRIPT_DIR/pytorch-build.sh $@
-pushd ${PYTORCH_BUILD_DIRECTORY:=~/git$PYTORCH_BUILD_SUFFIX}
+# pytorch-build.sh activates the conda env, which sets the build env vars.
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+source "$SCRIPT_DIR/pytorch-build.sh" "$@"
+pushd "$PYTORCH_BUILD_DIRECTORY"
 
-PKGS=(data vision audio)
-for pkg in ${PKGS[@]}; do
-  pip uninstall -y "torch${pkg}"
+for pkg in data vision audio; do
   pushd "torch-${pkg}"
   pip install . --no-build-isolation -v
   popd
 done
 
-pip uninstall -y torchbenchmark
 pushd torchbenchmark
 python install.py --continue_on_fail
 popd
