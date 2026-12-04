@@ -6,19 +6,17 @@ dependencies:
   - python=3.14
   - python-freethreading
   - pip
-  - cpython
 
   # Select compiler-version (optional, but recommended)
   # These are pulled in by cuda-nvcc implicitly
-  - gcc<16
-  - gxx<16
+  - gcc<17
+  - gxx<17
   # Add GDB, to bundle in py-bt support.
-  - gdb
-  # Certain features (like cpp_wrapper for inductor) can be tested in clang as
-  # well.  nvcc currently supports up to clang 21.
-  - clang<22
-  - clangxx<22
-  - lldb
+  #- gdb # No free-threading build
+  # Certain features (like cpp_wrapper for inductor) can be tested in clang as well.
+  - clang=22
+  - clangxx=22
+  #- lldb # No free-threading build
 
   # Speedup linking
   - mold
@@ -26,19 +24,26 @@ dependencies:
   # Explicitly override BLAS to use BLIS, which is significantly faster on AMD platforms
   # (which represent all of our dev servers).
   - libblas=*=*_blis
+  - liblapack # Reference LAPACK, the only build compatible with BLIS
 
   # CUDA requirements, even if using system CUDA
   - libmagma-devel
   - cuda-driver-dev
-  - cuda-version=13.2
+  - cuda-version=13.5
   - cudnn
+  - nccl # USE_SYSTEM_NCCL in torch-common.sh
   - conda-gcc-specs # Needed for triton to find libcuda.so
+  # Optional features, which CMake silently disables if these are missing
+  - libcudss-dev
+  - cusparselt-dev
+  - libnvshmem-dev
+  - libnvshmem-static
 
   # The following 6 packages install cudatoolkit
   # Not necessary in qgpu as it's installed system-wide
   - cuda-libraries-dev
   - cuda-nvcc
-  - cuda-gdb
+  #- cuda-gdb # No free-threading build
   - cuda-nvtx-dev
   - cuda-nvml-dev
   - cuda-cupti-dev
@@ -53,25 +58,34 @@ dependencies:
   - scikit-build-core
   - setuptools
   - sysroot_linux-64
-  - types-dataclasses
-  - typing
   - typing-extensions
   - wheel
+
+  # required for type checking
+  - onnx-ir
 
   # Test dependencies
   - numpy
   - expecttest
   - hypothesis
   - lintrunner
-  #- scipy
+  - scipy
   - psutil
   - pytest
   - parameterized
   - pyrefly
   - uv
+  - pytest-flakefinder
+  - pytest-rerunfailures
+  - pytest-subtests
+  - xdoctest
+  - onnxscript
+  #- onnxruntime # No free-threading build
+  - defusedxml
+  - pytest-mock
 
   # Development utilities
-  #- ghstack
+  - ghstack
   - ipython
   - pytest-sugar
   - pytest-xdist
@@ -81,18 +95,20 @@ dependencies:
   - sympy
 
   # torch.compile, optional dependencies
-  - astunparse
   - dill
   - jinja2
-  - lark
   - optree
   - tabulate
   - networkx
   - z3-solver
-  - pyyaml
 
-  # triton dependencies, if building from source
-  - zlib
+  # torchvision image decoding
+  - libjpeg-turbo
+  - libpng
+  - libwebp-base
 
   # torch.compile halide backend
-  #- halide-python
+  #- halide-python # No free-threading build
+
+  # torchbench: datasets 5 needs a huggingface-hub too new for its pinned transformers
+  - datasets<5
