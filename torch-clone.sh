@@ -13,13 +13,8 @@ if [ "$PYTORCH_GIT_USER" != "pytorch" ]; then
 fi
 
 # Domain Libraries
-PKGS=(data vision audio)
-for pkg in ${PKGS[@]}; do
-  org="pytorch"
-  if [ "pkg" = "data" ]; then
-    org="meta-pytorch"
-  fi
-  git clone "git@github.com:${org}/${pkg}.git" "torch-${pkg}"
+for repo in meta-pytorch/data pytorch/vision pytorch/audio; do
+  git clone "git@github.com:$repo.git" "torch-${repo#*/}"
 done
 
 # torch/benchmark
