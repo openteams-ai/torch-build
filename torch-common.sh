@@ -64,9 +64,13 @@ export USE_MEM_EFF_ATTENTION=1
 # cmake from conda
 export CMAKE_PREFIX_PATH=$CONDA_PREFIX
 
-# ccache
-export CMAKE_C_COMPILER_LAUNCHER=ccache
-export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+# ccache, plus reproducible GCC PCHs on Linux (see ccache-pch-launcher.sh)
+if [[ $OSTYPE == linux* ]]; then
+  export CMAKE_C_COMPILER_LAUNCHER=$TORCH_BUILD_SCRIPTS/ccache-pch-launcher.sh
+else
+  export CMAKE_C_COMPILER_LAUNCHER=ccache
+fi
+export CMAKE_CXX_COMPILER_LAUNCHER=$CMAKE_C_COMPILER_LAUNCHER
 
 export CMAKE_CUDA_COMPILER=$CONDA_PREFIX/bin/nvcc
 export CMAKE_CUDA_COMPILER_LAUNCHER=ccache
