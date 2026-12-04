@@ -5,7 +5,6 @@ channels:
 dependencies:
   - python=3.11
   - pip
-  - cpython
   - compilers
   # We don't have to support nvcc, so get the most modern Clang possible.
   - clang
@@ -29,8 +28,6 @@ dependencies:
   - pyyaml
   - scikit-build-core
   - setuptools
-  - types-dataclasses
-  - typing
   - typing-extensions
   - wheel
 
@@ -45,6 +42,14 @@ dependencies:
   - parameterized
   - pyrefly
   - uv
+  - pytest-flakefinder
+  - pytest-rerunfailures
+  - pytest-subtests
+  - xdoctest
+  - onnxscript
+  - onnxruntime
+  - defusedxml
+  - pytest-mock
 
   # Development utilities
   - ghstack
@@ -57,14 +62,17 @@ dependencies:
   - sympy
 
   # torch.compile, optional dependencies
-  - astunparse
   - dill
   - jinja2
-  - lark
   - optree
   - tabulate
   - networkx
   - z3-solver
 
-  # triton dependencies, if building from source
-  - zlib
+  # torchvision image decoding
+  - libjpeg-turbo
+  - libpng
+  - libwebp-base
+
+  # torchbench: datasets 5 needs a huggingface-hub too new for its pinned transformers
+  - datasets<5

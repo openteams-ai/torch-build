@@ -5,18 +5,16 @@ channels:
 dependencies:
   - python=3.11
   - pip
-  - cpython
 
   # Select compiler-version (optional, but recommended)
   # These are pulled in by cuda-nvcc implicitly
-  - gcc<16
-  - gxx<16
+  - gcc<17
+  - gxx<17
   # Add GDB, to bundle in py-bt support.
   - gdb
-  # Certain features (like cpp_wrapper for inductor) can be tested in clang as
-  # well.  nvcc currently supports up to clang 21.
-  - clang<22
-  - clangxx<22
+  # Certain features (like cpp_wrapper for inductor) can be tested in clang as well.
+  - clang=22
+  - clangxx=22
   - lldb
 
   # Speedup linking
@@ -25,13 +23,20 @@ dependencies:
   # Explicitly override BLAS to use BLIS, which is significantly faster on AMD platforms
   # (which represent all of our dev servers).
   - libblas=*=*_blis
+  - liblapack # Reference LAPACK, the only build compatible with BLIS
 
   # CUDA requirements, even if using system CUDA
   - libmagma-devel
   - cuda-driver-dev
-  - cuda-version=13.2
+  - cuda-version=13.5
   - cudnn
+  - nccl # USE_SYSTEM_NCCL in torch-common.sh
   - conda-gcc-specs # Needed for triton to find libcuda.so
+  # Optional features, which CMake silently disables if these are missing
+  - libcudss-dev
+  - cusparselt-dev
+  - libnvshmem-dev
+  - libnvshmem-static
 
   # The following 6 packages install cudatoolkit
   # Not necessary in qgpu as it's installed system-wide
@@ -52,8 +57,6 @@ dependencies:
   - scikit-build-core
   - setuptools
   - sysroot_linux-64
-  - types-dataclasses
-  - typing
   - typing-extensions
   - wheel
 
@@ -71,6 +74,14 @@ dependencies:
   - parameterized
   - pyrefly
   - uv
+  - pytest-flakefinder
+  - pytest-rerunfailures
+  - pytest-subtests
+  - xdoctest
+  - onnxscript
+  - onnxruntime
+  - defusedxml
+  - pytest-mock
 
   # Development utilities
   - ghstack
@@ -83,17 +94,20 @@ dependencies:
   - sympy
 
   # torch.compile, optional dependencies
-  - astunparse
   - dill
   - jinja2
-  - lark
   - optree
   - tabulate
   - networkx
   - z3-solver
 
-  # triton dependencies, if building from source
-  - zlib
+  # torchvision image decoding
+  - libjpeg-turbo
+  - libpng
+  - libwebp-base
 
   # torch.compile halide backend
   - halide-python
+
+  # torchbench: datasets 5 needs a huggingface-hub too new for its pinned transformers
+  - datasets<5
