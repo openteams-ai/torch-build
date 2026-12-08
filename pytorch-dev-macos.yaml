@@ -56,6 +56,8 @@ dependencies:
   - ipython
   - pytest-sugar
   - pytest-xdist
+  - gh
+  - spin
 
   # torch.compile, hard dependencies
   - filelock
